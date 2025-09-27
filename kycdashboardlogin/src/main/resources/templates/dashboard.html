@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Client Management Dashboard</title>
+    <!-- Bootstrap CSS for professional styling -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS for additional styling -->
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            overflow-x: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* 3D Background Animation */
+        #background-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .background-shape {
+            position: absolute;
+            opacity: 0.3;
+            border-radius: 50%;
+            filter: blur(60px);
+        }
+
+        .shape-1 {
+            width: 500px;
+            height: 500px;
+            background: rgba(139, 0, 0, 0.15);
+            top: 10%;
+            left: 5%;
+            animation: float 25s infinite ease-in-out;
+        }
+
+        .shape-2 {
+            width: 600px;
+            height: 600px;
+            background: rgba(0, 75, 139, 0.1);
+            bottom: 15%;
+            right: 5%;
+            animation: float 30s infinite ease-in-out reverse;
+        }
+
+        .shape-3 {
+            width: 400px;
+            height: 400px;
+            background: rgba(107, 142, 35, 0.1);
+            top: 50%;
+            left: 80%;
+            animation: float 20s infinite ease-in-out;
+            animation-delay: 2s;
+        }
+
+        .shape-4 {
+            width: 350px;
+            height: 350px;
+            background: rgba(128, 0, 128, 0.1);
+            bottom: 60%;
+            right: 80%;
+            animation: float 22s infinite ease-in-out reverse;
+            animation-delay: 1s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(50px, 50px) rotate(5deg); }
+            50% { transform: translate(100px, -30px) rotate(-5deg); }
+            75% { transform: translate(-30px, 70px) rotate(3deg); }
+        }
+
+        .content-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            background: rgba(255, 243, 230, 0.85);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin-top: 20px;
+            flex: 1;
+        }
+
+        .form-section {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .table-section {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .btn-custom {
+            background-color: #8b0000;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-custom:hover {
+            background-color: #a52a2a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: none;
+            border-left: 4px solid #28a745;
+        }
+
+        .search-input {
+            margin-bottom: 15px;
+            border-radius: 20px;
+            padding: 10px 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        h2, h3 {
+            color: #333;
+            font-weight: 600;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+
+        .table th {
+            background-color: #8b0000;
+            color: white;
+            border: none;
+        }
+
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: rgba(139, 0, 0, 0.05);
+        }
+
+        .btn {
+            border-radius: 6px;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-control {
+            border-radius: 6px;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #8b0000;
+            box-shadow: 0 0 0 0.25rem rgba(139, 0, 0, 0.15);
+        }
+
+        footer {
+            background-color: #8b0000;
+            color: white;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Background Animation -->
+    <div id="background-container">
+        <div class="background-shape shape-1"></div>
+        <div class="background-shape shape-2"></div>
+        <div class="background-shape shape-3"></div>
+        <div class="background-shape shape-4"></div>
+    </div>
+
+    <div class="content-wrapper">
+        <div class="container">
+            <!-- Alert Popup -->
+            <div th:if="${successMessage}" class="alert alert-success alert-popup" role="alert">
+                <span th:text="${successMessage}">Data Updated successfully</span>
+            </div>
+
+            <!-- Form Section -->
+            <div class="form-section">
+                <h2 class="mb-4">Client Record Management</h2>
+                <form th:action="@{/clients/save}" method="post" th:object="${client}">
+                    <input type="hidden" th:field="*{id}" />
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="imageName">Image Name</label>
+                            <input type="text" class="form-control" id="imageName" th:field="*{imageName}" placeholder="demo_image_2.jpg">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="recordNumber">Record Number</label>
+                            <input type="text" class="form-control" id="recordNumber" th:field="*{recordNumber}" placeholder="Number" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="accountType">Type of Account</label>
+                            <input type="text" class="form-control" id="accountType" th:field="*{accountType}" placeholder=" Services " required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="regdAddress">Regd Address</label>
+                            <input type="text" class="form-control" id="regdAddress" th:field="*{regdAddress}" placeholder=" MONTEREY LANE" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="fullName">Full Name</label>
+                            <input type="text" class="form-control" id="fullName" th:field="*{fullName}" placeholder="DEXTER EDGHINN" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="fatherHusbandName">Father/Husband Name</label>
+                            <input type="text" class="form-control" id="fatherHusbandName" th:field="*{fatherHusbandName}" placeholder="Harmonia Salmen">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="dob">Date of Birth</label>
+                            <input type="date" class="form-control" id="dob" th:field="*{dob}">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="gender">Gender</label>
+                            <select class="form-control" id="gender" th:field="*{gender}">
+                                <option value="">Select Gender</option>
+                                <option value="Male" th:selected="${client.gender == 'Male'}">Male</option>
+                                <option value="Female" th:selected="${client.gender == 'Female'}">Female</option>
+                                <option value="Other" th:selected="${client.gender == 'Other'}">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Remaining form fields, all with th:field -->
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="nationality">Nationality</label>
+                            <input type="text" class="form-control" id="nationality" th:field="*{nationality}" placeholder="Nationality" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="address">Address</label>
+                            <input type="text" class="form-control" id="address" th:field="*{address}" placeholder="address" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="city">City/District/Town</label>
+                            <input type="text" class="form-control" id="city" th:field="*{city}" placeholder="" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="state">State</label>
+                            <input type="text" class="form-control" id="state" th:field="*{state}" placeholder="" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="pincode">Pincode</label>
+                            <input type="text" class="form-control" id="pincode" th:field="*{pincode}" placeholder="">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="mobile">Mobile Number</label>
+                            <input type="tel" class="form-control" id="mobile" th:field="*{mobile}" placeholder="">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="email">Email</label>
+                            <input type="email" class="form-control" id="email" th:field="*{email}" placeholder="">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="contact1">Contact 1</label>
+                            <input type="tel" class="form-control" id="contact1" th:field="*{contact1}" placeholder="">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="contact2">Contact 2</label>
+                            <input type="tel" class="form-control" id="contact2" th:field="*{contact2}" placeholder="">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="addressVerification">Address Verification</label>
+                            <select class="form-control" id="addressVerification" th:field="*{addressVerification}">
+                                <option value="VERIFIED" th:selected="${client.addressVerification == 'VERIFIED'}">VERIFIED</option>
+                                <option value="NOT VERIFIED" th:selected="${client.addressVerification == 'NOT VERIFIED'}">NOT VERIFIED</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="idVerification">ID Verification</label>
+                            <select class="form-control" id="idVerification" th:field="*{idVerification}">
+                                <option value="YES" th:selected="${client.idVerification == 'YES'}">YES</option>
+                                <option value="NO" th:selected="${client.idVerification == 'NO'}">NO</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="centerName">Center Name</label>
+                            <input type="text" class="form-control" id="centerName" th:field="*{centerName}" placeholder="">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="centerCode">Center Code</label>
+                            <input type="text" class="form-control" id="centerCode" th:field="*{centerCode}" placeholder="">
+                        </div>
+                        <div class="col-md-9 mb-3">
+                            <label for="remarks">Remarks</label>
+                            <textarea class="form-control" id="remarks" rows="2" th:field="*{remarks}" placeholder="N.A."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary">Update</button>
+                        <a th:href="@{/clients/new}" class="btn btn-secondary">Clear</a>
+                        <button type="button" class="btn btn-custom" id="exit">Exit</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Table Section -->
+            <div class="table-section">
+                <h3 class="mb-3">Client Records</h3>
+                <form th:action="@{/clients}" method="get">
+                    <input type="text" class="form-control search-input" id="searchInput" name="search" th:value="${search}" placeholder="Search by any field...">
+                </form>
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered" id="clientTable">
+                        <thead>
+                            <tr>
+                                <th>Record Number</th>
+                                <th>Full Name</th>
+                                <th>Type of Account</th>
+                                <th>Address</th>
+                                <th>Mobile</th>
+                                <th>Email</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="client : ${clients}">
+                                <td th:text="${client.recordNumber}"></td>
+                                <td th:text="${client.fullName}"></td>
+                                <td th:text="${client.accountType}"></td>
+                                <td th:text="${client.address}"></td>
+                                <td th:text="${client.mobile}"></td>
+                                <td th:text="${client.email}"></td>
+                                <td>
+                                    <a th:href="@{/clients/edit/{id}(id=${client.id})}" class="btn btn-sm btn-warning">Edit</a>
+                                    <a th:href="@{/clients/delete/{id}(id=${client.id})}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this record?')">Delete</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="container">
+                <p class="mb-0">© 2023 Client Management System. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS and Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('exit').addEventListener('click', function() {
+            if(confirm('Are you sure you want to exit?')) {
+                alert('Exiting the dashboard...');
+            }
+        });
+
+        setTimeout(function() {
+            const alert = document.querySelector('.alert-popup');
+            if (alert) alert.style.display = 'none';
+        }, 3000);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const formElements = document.querySelectorAll('.form-control');
+            formElements.forEach((element, index) => {
+                element.style.opacity = 0;
+                element.style.transform = 'translateY(10px)';
+                setTimeout(() => {
+                    element.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    element.style.opacity = 1;
+                    element.style.transform = 'translateY(0)';
+                }, index * 50);
+            });
+        });
+    </script>
+</body>
+</html>
